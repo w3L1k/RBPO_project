@@ -1,0 +1,19 @@
+services:
+  helpdesk:
+    build: .
+    image: campus-helpdesk:ek3
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set a random JWT_SECRET of at least 32 characters}
+      SEED_PASSWORD: ${SEED_PASSWORD:?Set a random SEED_PASSWORD of at least 10 characters}
+      DATABASE_URL: sqlite:////data/helpdesk.db
+    volumes:
+      - helpdesk-data:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  helpdesk-data:
