@@ -1,0 +1,73 @@
+[
+    {
+        "Id": "sha256:850981dc1a5210d7503906c2303fccbbe5ace4d4fa2c68f91f89145e8342fb53",
+        "RepoTags": [
+            "campus-helpdesk:ek3"
+        ],
+        "RepoDigests": [
+            "campus-helpdesk@sha256:850981dc1a5210d7503906c2303fccbbe5ace4d4fa2c68f91f89145e8342fb53"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-07T19:07:35.448686944Z",
+        "Config": {
+            "User": "10001:10001",
+            "ExposedPorts": {
+                "8000/tcp": {}
+            },
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "DATABASE_URL=sqlite:////data/helpdesk.db"
+            ],
+            "Cmd": [
+                "python",
+                "-m",
+                "uvicorn",
+                "app.main:app",
+                "--host",
+                "0.0.0.0",
+                "--port",
+                "8000",
+                "--no-access-log"
+            ],
+            "WorkingDir": "/service",
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 63188047,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698",
+                "sha256:8bea222313c7296f62918d55ac0a8ed2750184bb9e2717dcf3bfb68d3195cc1c",
+                "sha256:1d5b23e30cf63ea2c6cb303d3979cd0a8bd9e2c1ba62495189a4021d03885100",
+                "sha256:3223e9c6758174b7f807578b5dfb2d38592858e8c367abcc7aa6ff8ac614d66a",
+                "sha256:82f0882634cafe5e10bcdba1a19bff8d2bffc1e34dfa9f7bf12c76dde0f76ccc",
+                "sha256:f2da78e5f284479e90ab94419b5d4d7f9fad5648f2a4074a15dcf0e807367adb",
+                "sha256:48bdf09c86e3636c612909d39d6cfb98ec601fdcb22b4b6d2d34e555622b5d04",
+                "sha256:aef00c6b7f8f9e830c66e66c84b2e8594f67f4abbc95863b4ca3d25095f8c65b"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-07T19:07:37.418894492Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:850981dc1a5210d7503906c2303fccbbe5ace4d4fa2c68f91f89145e8342fb53",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "a0r2ysv12ccgzu22iftzsl17c",
+                    "CreatedAt": "2026-12-07T19:07:37.80699357Z"
+                }
+            ]
+        }
+    }
+]

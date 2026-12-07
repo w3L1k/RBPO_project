@@ -9,7 +9,7 @@ python -m pytest tests/test_security.py -k "disabled_account or requires_lifetim
 ```
 
 Результат: три падения с фактическим HTTP 200 вместо ожидаемого 401.
-before.txt и before.xml — первичные результаты, не воспроизведённые моделью.
+before.txt и before.xml содержат первичные результаты фактического запуска.
 Затем исправлены проверка is_active при login и обязательные JWT claims.
 Текущий успешный прогон находится в ../local/tests.xml и run.json.
 Остальные изменения тестового файла после разделения задач M1/M2 не меняют

@@ -1,0 +1,225 @@
+{
+  "tool": "campus-helpdesk targeted HTTP DAST",
+  "transport": "real uvicorn / loopback HTTP",
+  "image": null,
+  "scope": "disposable SQLite, anonymous + two users + assigned specialist",
+  "limitations": [
+    "not a general web scanner",
+    "no TLS/proxy, resource exhaustion or browser XSS testing",
+    "no second specialist in HTTP suite; covered in integration concurrency test"
+  ],
+  "checks": [
+    {
+      "name": "anonymous denied",
+      "method": "GET",
+      "path": "/tickets",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "name": "malformed token",
+      "method": "GET",
+      "path": "/tickets",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "name": "SQL login probe",
+      "method": "POST",
+      "path": "/auth/login",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "name": "login:user1@campus.local",
+      "method": "POST",
+      "path": "/auth/login",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "login:user2@campus.local",
+      "method": "POST",
+      "path": "/auth/login",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "login:specialist@campus.local",
+      "method": "POST",
+      "path": "/auth/login",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "create",
+      "method": "POST",
+      "path": "/tickets",
+      "expected": 201,
+      "actual": 201,
+      "passed": true
+    },
+    {
+      "name": "foreign read",
+      "method": "GET",
+      "path": "/tickets/1",
+      "expected": 404,
+      "actual": 404,
+      "passed": true
+    },
+    {
+      "name": "foreign write",
+      "method": "POST",
+      "path": "/tickets/1/messages",
+      "expected": 404,
+      "actual": 404,
+      "passed": true
+    },
+    {
+      "name": "foreign reopen",
+      "method": "POST",
+      "path": "/tickets/1/reopen",
+      "expected": 404,
+      "actual": 404,
+      "passed": true
+    },
+    {
+      "name": "role escalation",
+      "method": "POST",
+      "path": "/tickets/1/accept",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "name": "mass assignment",
+      "method": "POST",
+      "path": "/tickets",
+      "expected": 422,
+      "actual": 422,
+      "passed": true
+    },
+    {
+      "name": "input bounds",
+      "method": "POST",
+      "path": "/tickets",
+      "expected": 422,
+      "actual": 422,
+      "passed": true
+    },
+    {
+      "name": "accept",
+      "method": "POST",
+      "path": "/tickets/1/accept",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "note create",
+      "method": "POST",
+      "path": "/tickets/1/internal-notes",
+      "expected": 201,
+      "actual": 201,
+      "passed": true
+    },
+    {
+      "name": "note denied",
+      "method": "GET",
+      "path": "/tickets/1/internal-notes",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "name": "note specialist",
+      "method": "GET",
+      "path": "/tickets/1/internal-notes",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "internal positive control",
+      "passed": true
+    },
+    {
+      "name": "public response",
+      "method": "GET",
+      "path": "/tickets/1",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "internal canary absent:/tickets/1",
+      "passed": true
+    },
+    {
+      "name": "public response",
+      "method": "GET",
+      "path": "/tickets",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "internal canary absent:/tickets",
+      "passed": true
+    },
+    {
+      "name": "public message",
+      "method": "POST",
+      "path": "/tickets/1/messages",
+      "expected": 201,
+      "actual": 201,
+      "passed": true
+    },
+    {
+      "name": "close",
+      "method": "POST",
+      "path": "/tickets/1/close",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "foreign closed reopen",
+      "method": "POST",
+      "path": "/tickets/1/reopen",
+      "expected": 404,
+      "actual": 404,
+      "passed": true
+    },
+    {
+      "name": "owner reopen",
+      "method": "POST",
+      "path": "/tickets/1/reopen",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "invalid transition",
+      "method": "POST",
+      "path": "/tickets/1/reopen",
+      "expected": 409,
+      "actual": 409,
+      "passed": true
+    },
+    {
+      "name": "database still functional",
+      "method": "GET",
+      "path": "/users/me",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    }
+  ]
+}

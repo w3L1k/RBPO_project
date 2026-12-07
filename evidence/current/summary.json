@@ -1,0 +1,34 @@
+{
+  "tested_commit": "d4809ce0a294336e9f30699b48f8fcefdfc08fa5",
+  "ci_url": "https://github.com/w3L1k/RBPO_project/actions/runs/47898538060",
+  "artifact_id": 16096235694,
+  "artifact_zip_sha256": "c704592d75da69dfc3c46a23daaac1705497c6f80a2e2c52d151fb031535aa2c",
+  "image_id": "sha256:850981dc1a5210d7503906c2303fccbbe5ace4d4fa2c68f91f89145e8342fb53",
+  "severity_occurrences": {
+    "LOW": 72,
+    "HIGH": 47,
+    "MEDIUM": 64,
+    "UNKNOWN": 12
+  },
+  "unique_high_or_critical": [
+    "CVE-2025-69720",
+    "CVE-2026-119373",
+    "CVE-2026-119374",
+    "CVE-2026-119379",
+    "CVE-2026-16742",
+    "CVE-2026-54369",
+    "CVE-2026-76642",
+    "CVE-2026-78408",
+    "CVE-2026-78409",
+    "CVE-2026-78410",
+    "CVE-2026-9538"
+  ],
+  "fixable_high_or_critical": 0,
+  "python_vulnerability_occurrences": 0,
+  "image_sbom_components": 109,
+  "test_count": 23,
+  "secret_signals": 7,
+  "source_checkout_dirty": false,
+  "dast.json_passed": 28,
+  "dast-image.json_passed": 28
+}

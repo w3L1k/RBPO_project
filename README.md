@@ -36,6 +36,10 @@ uv run --frozen --group security python scripts/collect.py evidence/local
 
 Скрипт сохраняет pytest, Bandit, detect-secrets, pip-audit, SBOM runtime lock и целевой аутентифицированный HTTP DAST. GitHub Actions дополнительно собирает образ, выполняет Trivy, SBOM образа и DAST контейнера. Контейнер запускается non-root; конфигурация стенда ограничивает доступ loopback и учебными данными.
 
+## Фактические результаты
+
+[CI текущей истории](https://github.com/w3L1k/RBPO_project/actions/runs/47898538060) завершён успешно: 23 теста, 28/28 HTTP DAST исходников и 28/28 контейнера. Исправимых HIGH/CRITICAL нет. Первичные результаты сохранены в evidence/current; оставшиеся находки разобраны в docs/CI_REVIEW.md.
+
 ## Статус выпуска
 
 Автоматический CI проверяет выполнение шагов и отсутствие исправимых HIGH/CRITICAL. Прочие находки требуют триажа. Успешный CI сам по себе не означает допуск к выпуску; актуальное решение находится в RELEASE_DECISION.

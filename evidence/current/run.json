@@ -1,0 +1,137 @@
+{
+  "utc": "2026-12-07T19:07:18.355969+00:00",
+  "python": "3.14.10 (main, Oct 26 2026, 14:17:03) [GCC 15.2.0]",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "base_commit": "d4809ce0a294336e9f30699b48f8fcefdfc08fa5",
+  "dirty": false,
+  "ci_url": "https://github.com/w3L1k/RBPO_project/actions/runs/47898538060",
+  "tools": {
+    "bandit": "1.9.4",
+    "pip-audit": "2.10.1",
+    "cyclonedx-bom": "9.0.2",
+    "detect-secrets": "1.5.0",
+    "pytest": "8.4.2"
+  },
+  "checks": {
+    "tests": {
+      "exit_code": 0,
+      "command": [
+        "/home/runner/work/RBPO_project/RBPO_project/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-v",
+        "--tb=short",
+        "--junitxml=evidence/ci/tests.xml"
+      ]
+    },
+    "sast": {
+      "exit_code": 0,
+      "command": [
+        "/home/runner/work/RBPO_project/RBPO_project/.venv/bin/python",
+        "-m",
+        "bandit",
+        "-r",
+        "app",
+        "-f",
+        "json",
+        "-o",
+        "evidence/ci/sast.json"
+      ]
+    },
+    "secrets": {
+      "exit_code": 0,
+      "command": [
+        "/home/runner/work/RBPO_project/RBPO_project/.venv/bin/python",
+        "-m",
+        "detect_secrets",
+        "scan",
+        "--all-files",
+        "--exclude-files",
+        "(^|[/\\\\])(\\.git|\\.venv|\\.runtime|\\.pytest_cache|__pycache__|evidence)([/\\\\])|\\.(db|lock)$",
+        "."
+      ],
+      "finding_count": 7
+    },
+    "sca": {
+      "exit_code": 0,
+      "command": [
+        "/home/runner/work/RBPO_project/RBPO_project/.venv/bin/python",
+        "-m",
+        "pip_audit",
+        "-r",
+        "requirements.lock",
+        "--disable-pip",
+        "--no-deps",
+        "--format",
+        "json",
+        "--output",
+        "evidence/ci/sca.json"
+      ]
+    },
+    "sbom": {
+      "exit_code": 0,
+      "command": [
+        "/home/runner/work/RBPO_project/RBPO_project/.venv/bin/python",
+        "-m",
+        "cyclonedx_py",
+        "requirements",
+        "requirements.lock",
+        "--pyproject",
+        "pyproject.toml",
+        "--output-reproducible",
+        "-o",
+        "evidence/ci/sbom-lock.cdx.json"
+      ]
+    },
+    "dast": {
+      "exit_code": 0,
+      "command": [
+        "/home/runner/work/RBPO_project/RBPO_project/.venv/bin/python",
+        "scripts/dast.py",
+        "evidence/ci/dast.json"
+      ]
+    }
+  },
+  "source_sha256": {
+    "app/__init__.py": "bd9453851c17ff618f52235a331398d88d38fd12e11c329bd061e655ef8a1826",
+    "app/models.py": "72822de3957763afa3b13cf80a53bdf0d76c294d63777403c7d4447cf86c7b1b",
+    "app/dependencies.py": "da5451b6d0b529ede59e5e4f70d657eb68752dc55d7a35cd5e869d2c30f89ae5",
+    "app/schemas.py": "094cf2fd8a6fd0dacd7c10c468af3598445f366a6a0389cd6c0a4564ddaef6a9",
+    "app/security.py": "db2ab0a017ce9795b991292c7453d2f19cf302f320800fa8b08a6d6075b3befb",
+    "app/database.py": "03153c57fa971cf89a18a2e70a04678075753824ab23bf405636db851dfbf5f1",
+    "app/main.py": "429b5a4d9e2a83e803dd9d81200ae2fd2572945ad3894f948f555c3ee5724ff8",
+    "app/config.py": "e1b2889030dcd5e1fc44c3cbdae5035ba4cb86a964296e787fb5f3394e7fc860",
+    "tests/test_security.py": "c4e8a17af9a88256d079730824a1add4c1ff84e869b8f94d034bab7db8934cf4",
+    "tests/conftest.py": "4c85fcb4c3a7a7c991da6ba5ba514eef40cac0c9a3658e68cf55b94a730c94f4",
+    "tests/test_workflow_security.py": "589800660ec7f1b96741b39cdbde4f778ac2df31c8ee2c56fd4119aeb2e5dc65",
+    "tests/test_app.py": "211a5ea67708320429c0e779299d688e85296a5256ddb5f633c5d31152af7d76",
+    "scripts/dast.py": "8ce4d58063cb610ec5fffddcdf372a6724413536168f9300aeaa7b774285570f",
+    "scripts/collect.py": "5c39ed80d46bbb1ba7ab9fa5c7a427fd4560e80a8bdc76c0e0efb6befe63bd8b",
+    "docs/FINDINGS.md": "ced7cfd7d37d0dcfd506cfdda8600f27311b25ff3633b266321455ddc603d0d4",
+    "docs/REPRODUCE.md": "dab84a4e3dfa9b0ad54873d995a006f334f801fb44bfc73983b60af424acb0a5",
+    "docs/SECURITY_REQUIREMENTS.md": "5c899ab15d43f61e7f50221c42aea3fba7e79260b00b276e03579edde3d8f3ad",
+    "docs/DEFENSE_M2.md": "404ff15986c0ef004a52c704a7eb01e7ad3642216e0010226420f2b0cad66b15",
+    "docs/DEFENSE_COMMON.md": "52058b07c2a0a46816603816fe570cf1f7e07b7dc0a2fa0e4a005db679c9e48e",
+    "docs/RELEASE_DECISION.md": "9014bfeedbd640a079a4fb4d50296d2cc726bb0f1892b7234b8924ebc4e7d134",
+    "docs/EVIDENCE_INDEX.md": "57b249bc9d682455d4cc9f315c88a463e0e3c952de7543001aa0f2fb3464a7ae",
+    "docs/THREAT_MODEL.md": "8db3eb4da69fc83ab502f6901f044e998b5dcef04ada5031c5ae7762ef80a132",
+    "docs/SECURITY_DECISIONS.md": "0cd3df43d86b7c92b82a17a85d5d64999d272812199c383705a1c6f7087aae64",
+    "docs/CI_REVIEW.md": "0eb127852de4c39b2462fb0f0a47c0e80438101f2a8431eefa453fd4d62bd86c",
+    ".github/workflows/ek3.yml": "a102608e776269b5e7a050acee4eb8f160a28ad010d7127207b8ee758dce208b",
+    "requirements.lock": "a3249244a82f9470d346f9a2381260d64787c94b21c6c8d30ec3b22de7620c16",
+    ".dockerignore": "39a706e23606d67e18547fa578bf785967f79a593209a3fe9b42784ed2134db5",
+    "CONTRIBUTIONS.md": "428ecf6358cd52fabb1da922759f43d95a8defdb6f9fb703b6ed28174d00c166",
+    "pyproject.toml": "66144b761c98abdc99e381c1893249289c3c42de01e455372af68ad52afeffff",
+    "compose.yaml": "463967b8e85bfcef2d548cd4f8bfcadfb968efbcb98146063a483162d54bee84",
+    "PROJECT.md": "1287f47f00843c29a467d07eda8458dcae6ce9bc2128964c6b5f936a9d833561",
+    "README.md": "c29d2b89ec4d77fb369efb3056bf076bc165183144043646796b636016ed8641",
+    "Dockerfile": "c6d9c1fd08d6d669676f8252395e6503af80e0eb3fe2182aebb6003a8071d818",
+    ".gitignore": "f614186cc2e76049f656bfaeac26c0c1fa5526506af8185e2cb3c954e437acd9",
+    "AI_USAGE.md": "5d2214ec6c918693864c574f6d9441bacb72d9043fa58b19cdf45857a10e50a7",
+    "uv.lock": "edbc4be53d085b583eb02f7861fae35cfa568bb8d4b473c187bbbe09b51d7b86"
+  },
+  "image": {
+    "state": "not measured by this script",
+    "reason": "see CI image.json / trivy.json / sbom-image.cdx.json"
+  }
+}

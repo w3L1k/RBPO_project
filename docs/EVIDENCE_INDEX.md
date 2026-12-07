@@ -18,3 +18,13 @@
 Каждый run.json связывает команды, инструменты и исходные файлы SHA-256 с commit и URL CI. Для образа отдельно нужны image-id.txt, image.json, image-runtime.json, trivy.json, sbom-image.cdx.json и dast-image.json.
 
 Область целевого DAST — временная SQLite, анонимный запрос, User A/User B и Specialist. Не покрывает TLS/proxy, браузерный XSS и истощение ресурсов. Это сценарная проверка, не полный pentest.
+
+## Сохранённый новый прогон
+
+- [Сводка и версия](../evidence/current/summary.json), [run.json](../evidence/current/run.json).
+- [Тесты](../evidence/current/tests.xml), [SAST](../evidence/current/sast.json), [SCA](../evidence/current/sca.json), [секреты](../evidence/current/secrets.json).
+- [DAST исходников](../evidence/current/dast.json), [DAST образа](../evidence/current/dast-image.json).
+- [Trivy](../evidence/current/trivy.json), [SBOM образа](../evidence/current/sbom-image.cdx.json), [SBOM lock](../evidence/current/sbom-lock.cdx.json).
+- [Image id](../evidence/current/image-id.txt), [образ](../evidence/current/image.json), [runtime](../evidence/current/image-runtime.json).
+
+Привязка проверенного кода и образа — в CI_REVIEW; свидетельства относятся к указанным входам, а не к произвольной будущей версии.
