@@ -46,6 +46,7 @@ def decode_access_token(token: str) -> tuple[int, Role]:
             settings.jwt_secret,
             algorithms=["HS256"],
             issuer="campus-helpdesk",
+            options={"require": ["sub", "role", "iat", "exp", "iss"]},
         )
         return int(payload["sub"]), Role(payload["role"])
     except (InvalidTokenError, KeyError, TypeError, ValueError):

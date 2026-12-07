@@ -7,3 +7,6 @@ __pycache__/
 campus_helpdesk.db
 test_helpdesk.db
 .DS_Store
+.runtime/
+evidence/ci/
+*.tar

@@ -1,70 +1,41 @@
 # Campus Helpdesk
 
-Campus Helpdesk — учебный серверный продукт для регистрации и обработки
-обращений во внутреннюю техническую поддержку. Проект разрабатывается командой
-из двух участников в рамках курса «Разработка безопасного программного
-обеспечения».
+Общий проект команды 404 Security по ЕК3 курса «Разработка безопасного программного обеспечения».
+M1 — Германов Артём. M2 — Двойцов Егор.
 
-## Навигация по материалам EK1
+Сервис технической поддержки: пользователь создаёт обращение, специалист принимает его, ведёт переписку и закрывает. Пользователь видит свои обращения; внутренние заметки доступны ответственному специалисту.
 
-- [Паспорт проекта](PROJECT.md)
-- [Требования безопасности](docs/SECURITY_REQUIREMENTS.md)
-- [Модель угроз](docs/THREAT_MODEL.md)
-- [Проектные решения безопасности](docs/SECURITY_DECISIONS.md)
-- [Вклад участников](CONTRIBUTIONS.md)
-- [Использование генеративного ИИ](AI_USAGE.md)
-- [Сценарий защиты](docs/DEFENSE_SCRIPT.md)
-- [Чек-лист готовности](docs/DEFENSE_CHECKLIST.md)
+## Материалы ЕК3
 
-## Текущий статус
+- [Паспорт](PROJECT.md), [требования SR](docs/SECURITY_REQUIREMENTS.md), [угрозы T](docs/THREAT_MODEL.md), [решения D](docs/SECURITY_DECISIONS.md).
+- [Воспроизведение](docs/REPRODUCE.md), [индекс свидетельств](docs/EVIDENCE_INDEX.md), [реестр находок](docs/FINDINGS.md).
+- [Результаты CI](docs/CI_REVIEW.md), [решение о выпуске](docs/RELEASE_DECISION.md).
+- [Общая защита](docs/DEFENSE_COMMON.md), [подготовка M2](docs/DEFENSE_M2.md), [распределение задач](CONTRIBUTIONS.md).
+- [AI_USAGE](AI_USAGE.md).
 
-Минимальная техническая основа реализована и проверена локально: приложение
-запускается, endpoint `GET /health` отвечает `200`, вход выдаёт JWT, а шесть
-автоматизированных тестов проходят. Все оставшиеся места с маркером `TODO`
-должны быть проверены и заполнены командой до сдачи.
+Стек: Python, FastAPI, SQLAlchemy, SQLite. Зафиксированные зависимости — uv.lock и requirements.lock. В наборе 23 тестовых случая; фактические результаты каждого прогона сохраняются отдельно.
 
-## Стек
+## Запуск
 
-- Python 3.12+
-- FastAPI
-- SQLite
-- SQLAlchemy
-- pytest
+Python 3.14 и uv 0.13.13. Команды PowerShell:
 
-## Быстрый запуск
-
-Требуется Python 3.12 или новее.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-export JWT_SECRET='replace-with-at-least-32-random-characters'
-export SEED_PASSWORD='replace-with-at-least-10-characters'
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+```powershell
+python -m pip install uv==0.13.13
+uv sync --frozen --group dev --group security
+$env:JWT_SECRET = (uv run python -c "import secrets; print(secrets.token_urlsafe(48))")
+$env:SEED_PASSWORD = (uv run python -c "import secrets; print(secrets.token_urlsafe(24))")
+uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Данные сохраняются в локальном файле SQLite `campus_helpdesk.db`. Отдельный
-сервер базы данных и дополнительная инфраструктура не требуются.
+Health: http://127.0.0.1:8000/health. Swagger: http://127.0.0.1:8000/docs.
+Учебные аккаунты user1@campus.local, user2@campus.local и specialist@campus.local получают пароль SEED_PASSWORD при создании базы. Смена переменной не меняет существующие пароли. Рабочие секреты и .db не добавлять в Git.
 
-После запуска:
-
-- health-check: <http://127.0.0.1:8000/health>;
-- Swagger UI: <http://127.0.0.1:8000/docs>.
-
-Учебные аккаунты создаются при первом запуске:
-
-- `user1@campus.local` — роль `User`;
-- `user2@campus.local` — роль `User`;
-- `specialist@campus.local` — роль `Specialist`.
-
-Для всех используется пароль из `SEED_PASSWORD`.
-
-## Проверка
-
-```bash
-python -m pytest
+```powershell
+uv run --frozen --group security python scripts/collect.py evidence/local
 ```
 
-Проверяются запуск, аутентификация, запрет чтения чужого обращения, сокрытие
-внутренних заметок, полномочия специалиста и повторное открытие обращения.
+Скрипт сохраняет pytest, Bandit, detect-secrets, pip-audit, SBOM runtime lock и целевой аутентифицированный HTTP DAST. GitHub Actions дополнительно собирает образ, выполняет Trivy, SBOM образа и DAST контейнера. Контейнер запускается non-root; конфигурация стенда ограничивает доступ loopback и учебными данными.
+
+## Статус выпуска
+
+Автоматический CI проверяет выполнение шагов и отсутствие исправимых HIGH/CRITICAL. Прочие находки требуют триажа. Успешный CI сам по себе не означает допуск к выпуску; актуальное решение находится в RELEASE_DECISION.

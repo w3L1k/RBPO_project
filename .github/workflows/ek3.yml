@@ -1,0 +1,66 @@
+name: EK3 security evidence
+on:
+  push:
+    branches: [main, 'ek3/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Locked environment
+        run: |
+          python -m pip install uv==0.13.13
+          uv sync --frozen --group dev --group security
+      - name: Source and HTTP checks
+        id: source
+        continue-on-error: true
+        run: uv run --frozen --group security python scripts/collect.py evidence/ci
+      - name: Build candidate image
+        id: build
+        run: |
+          docker build --pull --iidfile evidence/ci/image-id.txt -t campus-helpdesk:ek3 .
+          docker image inspect campus-helpdesk:ek3 > evidence/ci/image.json
+          docker run --rm --entrypoint python campus-helpdesk:ek3 -c "import importlib.util,json,os,ssl,sqlite3,sys; p=importlib.util.find_spec('pip'); print(json.dumps({'python':sys.version,'sqlite':sqlite3.sqlite_version,'openssl':ssl.OPENSSL_VERSION,'pip_present':p is not None,'uid':os.getuid()})); assert p is None and os.getuid()==10001" > evidence/ci/image-runtime.json
+          docker save campus-helpdesk:ek3 -o /tmp/helpdesk-image.tar
+      - name: Container SCA and actual image SBOM
+        id: image
+        continue-on-error: true
+        run: |
+          docker run --rm -v /tmp:/work -v "$PWD/evidence/ci:/reports" aquasec/trivy:0.77.0 image --input /work/helpdesk-image.tar --scanners vuln --format json --output /reports/trivy.json --exit-code 0
+          docker run --rm -v /tmp:/work -v "$PWD/evidence/ci:/reports" aquasec/trivy:0.77.0 image --input /work/helpdesk-image.tar --format cyclonedx --output /reports/sbom-image.cdx.json
+      - name: Authenticated DAST of the candidate image
+        id: dast
+        continue-on-error: true
+        env:
+          DAST_IMAGE: campus-helpdesk:ek3
+        run: uv run --frozen --group security python scripts/dast.py evidence/ci/dast-image.json
+      - name: Reject fixable high or critical image vulnerabilities
+        id: fixes
+        continue-on-error: true
+        run: |
+          python -c "import json,sys; r=json.load(open('evidence/ci/trivy.json')); v=[{'id':v['VulnerabilityID'],'package':v['PkgName'],'fixed':v['FixedVersion']} for r in r.get('Results',[]) for v in r.get('Vulnerabilities',[]) if v.get('Severity') in ['HIGH','CRITICAL'] and v.get('FixedVersion')]; print(json.dumps(v)); sys.exit(bool(v))"
+      - name: Retain primary evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ek3-evidence-${{ github.sha }}
+          path: evidence/ci/
+          retention-days: 90
+      - name: Check execution completeness
+        if: always()
+        env:
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          IMAGE_OUTCOME: ${{ steps.image.outcome }}
+          DAST_OUTCOME: ${{ steps.dast.outcome }}
+          FIXES_OUTCOME: ${{ steps.fixes.outcome }}
+        run: |
+          python -c "import os; assert all(os.environ[k] == 'success' for k in ['SOURCE_OUTCOME', 'BUILD_OUTCOME', 'IMAGE_OUTCOME', 'DAST_OUTCOME', 'FIXES_OUTCOME'])"
